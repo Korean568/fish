@@ -1,2 +1,4 @@
 .claude/
 물고기 종류.txt
+.wrangler/
+node_modules/

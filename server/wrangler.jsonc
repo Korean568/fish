@@ -1,0 +1,10 @@
+{
+  // 배포: 이 폴더에서  npx wrangler deploy
+  "name": "fish-account",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  "d1_databases": [{ "binding": "DB", "database_name": "fish-account", "database_id": "aba93b82-44fc-406c-85e2-ac21e615178b" }]
+}
