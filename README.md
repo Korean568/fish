@@ -2,7 +2,7 @@
 
 블록 캐릭터로 섬을 돌아다니며 물고기를 낚는 3D 낚시 게임입니다. HTML 파일 하나로 만들었습니다.
 
-**▶ 플레이: https://korean568.github.io/fishing-simulator/**
+**▶ 플레이: https://korean568.github.io/fish/**
 
 ## 조작
 | 키 | 동작 |
