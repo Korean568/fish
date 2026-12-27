@@ -79,3 +79,24 @@ jobs:
         with: { name: mac, path: app/mac/FishingSimulator-Mac.zip, if-no-files-found: error }
       - uses: actions/upload-artifact@v4
         with: { name: mac-shot, path: app/mac/shot.png, if-no-files-found: warn }
+
+  android-test:
+    if: inputs.target == 'android-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - working-directory: app/android
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download app-test -p FishingSimulator-Android.apk -O app.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | grep -vE 'rc|preview' | sort -V | tail -1); $BT/apksigner verify --verbose --print-certs app.apk | head -12; $BT/zipalign -c -P 16 4 app.apk
+          sudo chmod 666 /dev/kvm
+          SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); IMG='system-images;android-34;google_apis;x86_64'
+          yes | $SM/sdkmanager "$IMG" emulator >/dev/null; echo no | $SM/avdmanager create avd -n t -k "$IMG" -d pixel_5 >/dev/null
+          export ANDROID_AVD_HOME=$(dirname $(find ~ -name 't.ini' -path '*avd*' 2>/dev/null | head -1))
+          $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 >emu.log 2>&1 &
+          PATH=$PATH:$ANDROID_HOME/platform-tools timeout 420 bash test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android-shots, path: app/android/shots }
