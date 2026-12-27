@@ -22,6 +22,9 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         c.applicationNameForUserAgent = "Version/17.0 Safari/605.1.15 FishApp/mac-1.0"
         c.mediaTypesRequiringUserActionForPlayback = []
         if #available(macOS 12.3, *) { c.preferences.isElementFullscreenEnabled = true }
+        #if SELFTEST
+        c.userContentController.addUserScript(WKUserScript(source: "window.FISH_NET='t-mac-'+Math.random().toString(36).slice(2,8)+'-'", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        #endif
         web = WKWebView(frame: .zero, configuration: c)
         web.navigationDelegate = self
         web.uiDelegate = self
@@ -57,9 +60,10 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
             }
         }
         run(15, "window.__e=[]; addEventListener('error',e=>__e.push(e.message)); const g=document.createElement('canvas').getContext('webgl2'), x=g&&g.getExtension('WEBGL_debug_renderer_info'); return JSON.stringify({ua:navigator.userAgent,gl:g&&g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER),lost:document.querySelector('#game canvas')?.getContext('webgl2')?.isContextLost(),size:innerWidth+'x'+innerHeight})") {
-            run(0, "window.FISH_NET='t-mac-'+Math.random().toString(36).slice(2,8)+'-'; document.querySelector('#nick').value='시험'; document.querySelector('#playBtn').click(); return 'click'") {
+            run(0, "document.querySelector('#nick').value='시험'; document.querySelector('#playBtn').click(); return 'click'") {
                 run(14, "const z=P.pos.z; keys.KeyW=true; await new Promise(r=>setTimeout(r,2000)); keys.KeyW=false; let n=0; const t=performance.now(); await new Promise(r=>{ (function f(){ n++; performance.now()-t>3000?r():requestAnimationFrame(f); })(); }); const c=document.querySelector('#game canvas'), gl=c.getContext('webgl2'); renderer.render(scene,camera); const px=new Uint8Array(4), cs=[]; for(const [x,y] of [[.5,.2],[.5,.5],[.2,.4],[.8,.9]]){ gl.readPixels(gl.drawingBufferWidth*x|0,gl.drawingBufferHeight*y|0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px); cs.push([...px].join()); } return JSON.stringify({cs,glerr:gl.getError(),lost:gl.isContextLost(),started,net:Net.mode,walked:Math.round(P.pos.z-z),fps:Math.round(n/3),app:getComputedStyle(document.querySelector('#appBtn')).display,err:__e})") {
-                    print("시험 끝"); fflush(stdout)
+                    // 비교: 빨간색만 칠하는 WebGL 네모(왼쪽)와 일반 그림 네모(오른쪽)
+                    run(0, "for(const [i,k] of ['webgl2','2d'].entries()){ const c=document.createElement('canvas'); c.width=c.height=150; c.style.cssText=`position:fixed;top:150px;left:${400+i*170}px;z-index:9999;border:4px solid #fff`; document.body.append(c); const g=c.getContext(k); (function f(){ if(i){ g.fillStyle='red'; g.fillRect(0,0,150,150); } else { g.clearColor(1,0,0,1); g.clear(g.COLOR_BUFFER_BIT); } requestAnimationFrame(f); })(); } return 'boxes'") { print("시험 끝"); fflush(stdout) }
                 }
             }
         }
