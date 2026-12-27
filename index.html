@@ -153,6 +153,7 @@ const 물고기목록 = [
 @media(max-height:480px){.touch #appl{font-size:15px}}
 .touch .sbs{grid-template-columns:repeat(9,40px);gap:4px}@media(orientation:portrait){.touch .sbs{grid-template-columns:repeat(5,41px)}}@media(max-width:350px) and (orientation:portrait){.touch .sbs{grid-template-columns:repeat(5,34px);gap:3px}.touch .sb{font-size:9px}}
 .touch .sb{padding:0;white-space:nowrap;letter-spacing:-.4px}
+#appget{display:block;text-align:center;text-decoration:none;color:#fff}
 </style>
 </head>
 <body>
@@ -175,7 +176,7 @@ const 물고기목록 = [
 <div id="login" class="hide"><form class="card2" autocomplete="on"><button type="button" class="btn red x" data-do="acc:close" aria-label="닫기">✕</button><h3 id="lt"></h3>
 <label>아이디<input id="lid" name="username" maxlength="12" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="한글·영어·숫자 2~12자"></label><label>비밀번호<input id="lpw" name="password" type="password" maxlength="64" autocomplete="current-password" placeholder="8자 이상"></label><label>비밀번호 다시<input id="lpw2" type="password" maxlength="64" autocomplete="new-password"></label>
 <label class="ck"><input id="lkeep" type="checkbox" checked>로그인 유지 <small>(학교 컴퓨터처럼 같이 쓰는 기기에서는 끄세요)</small></label><p id="lerr" class="hide" role="alert"></p><button id="lgo" class="btn green big"></button><p id="lnote"></p></form></div>
-<div id="appbox" class="hide"><div class="card2" role="dialog" aria-labelledby="appt"><button type="button" class="btn red x" data-do="app:close" aria-label="닫기">✕</button><h3 id="appt"></h3><ol id="appl"></ol><p id="appn"></p></div></div>
+<div id="appbox" class="hide"><div class="card2" role="dialog" aria-labelledby="appt"><button type="button" class="btn red x" data-do="app:close" aria-label="닫기">✕</button><h3 id="appt"></h3><ol id="appl"></ol><a id="appget" class="btn green big hide" rel="noopener">⬇️ 다운로드</a><p id="appn"></p></div></div>
 <div id="dark"><i>💤</i></div>
 <div id="toasts"></div>
 <!-- Three.js r188 (MIT License, © three.js authors) · 글꼴 Jua (SIL Open Font License 1.1, © 2018 The BM JUA Project Authors, http://scripts.sil.org/OFL) -->
@@ -5349,20 +5350,24 @@ const Home={ in:false, nap:0, soak:false, group:null, solids:[], spots:[], fish:
   buffs(){ const t=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`; return (S.restT>0?`<span>🍀 행운 +${Math.round(S.restK*100)}% ${t(S.restT)}</span>`:'')+(S.spaT>0?`<span>♨️ 입질 +${SPA_K*100}% ${t(S.spaT)}</span>`:''); } };
 
 /* ───────────── 앱으로 설치 (윈도우 · 맥 · 안드로이드 · 아이폰) ─────────────
-   크롬·엣지·삼성 인터넷은 설치 창을 바로 띄우고, 사파리처럼 못 띄우는 곳은 방법을 알려 준다 */
+   내려받는 앱 파일이 있으면(FILE) 그것을 주고, 없으면 홈 화면에 추가하는 방법을 알려 준다 */
 const App={ ask:null, web:location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname),
-  on(){ return navigator.standalone===true||['standalone','fullscreen','minimal-ui'].some(m=>matchMedia(`(display-mode:${m})`).matches&&!document.fullscreenElement); },
+  GET:'https://github.com/Korean568/fish/releases/latest/download/', FILE:{win:'FishingSimulator-Windows.exe'},
+  file(){ const o=this.os(); return !this.inapp()&&(o!=='win'||/Windows/.test(navigator.userAgent))&&this.FILE[o]||''; },
+  inapp(){ return /KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\/|DaumApps|; wv\)/i.test(navigator.userAgent); },
+  on(){ return /FishApp\//.test(navigator.userAgent)||navigator.standalone===true||['standalone','fullscreen','minimal-ui'].some(m=>matchMedia(`(display-mode:${m})`).matches&&!document.fullscreenElement); },
   os(){ const u=navigator.userAgent; return /iPhone|iPad|iPod/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1?'ios':/Android/.test(u)?'android':/Macintosh/.test(u)?'mac':'win'; },
-  how(){ const u=navigator.userAgent, o=this.os(), inapp=/KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\/|DaumApps|; wv\)/i.test(u);
-    if(inapp) return ['🌐 다른 앱 안에서 열려 있어요',[o==='ios'?'<b>사파리</b>로 이 주소를 열어 주세요':'<b>크롬</b>이나 <b>삼성 인터넷</b>으로 이 주소를 열어 주세요','거기서 <b>📱 앱 설치</b>를 다시 눌러요']];
+  how(){ const u=navigator.userAgent, o=this.os(), save='하던 기록을 이어 하려면 앱에서 로그인하세요.';
+    if(this.inapp()) return ['🌐 다른 앱 안에서 열려 있어요',[o==='ios'?'<b>사파리</b>로 이 주소를 열어 주세요':'<b>크롬</b>이나 <b>삼성 인터넷</b>으로 이 주소를 열어 주세요','거기서 <b>📱 앱 설치</b>를 다시 눌러요']];
     if(o==='ios') return ['📱 아이폰 · 아이패드',['사파리에서 <b>공유 버튼</b>(네모에서 화살표가 위로 나온 모양)을 눌러요. 안 보이면 <b>⋯</b> 안에 있어요','<b>홈 화면에 추가</b>를 눌러요','오른쪽 위 <b>추가</b>를 누르면 끝!'],'아이폰 앱은 사파리와 기록을 따로 저장해요. 하던 기록을 이어 하려면 앱에서 로그인하세요.'];
     if(o==='android') return ['📱 안드로이드',['브라우저의 <b>메뉴</b>(⋮ 또는 ☰)를 눌러요','<b>앱 설치</b>나 <b>홈 화면에 추가</b>를 눌러요','<b>설치</b>를 누르면 끝!']];
     if(o==='mac'&&/Safari\//.test(u)&&!/Chrom|Edg|Firefox/.test(u)) return ['💻 맥북 (사파리)',['화면 맨 위 메뉴에서 <b>파일</b>을 눌러요','<b>Dock에 추가</b>를 눌러요','<b>추가</b>를 누르면 끝!'],'Dock에 추가가 없으면 크롬으로 열어서 설치하세요. 사파리와 기록을 따로 저장할 수 있으니 하던 기록은 로그인해서 이어 하세요.'];
+    if(o==='win'&&this.file()) return ['💻 윈도우 앱',['아래 <b>다운로드</b>를 눌러요','받은 파일을 <b>더블클릭</b>하면 바로 켜져요','파란 경고 창이 뜨면 <b>추가 정보 → 실행</b>을 눌러요'],'유료 인증을 안 받은 앱이라 경고가 뜰 수 있어요. 꼭 이 버튼으로 받은 파일만 켜세요. '+save];
     if(/Firefox/.test(u)) return ['💻 컴퓨터',['파이어폭스에서는 설치가 안 될 수 있어요','<b>크롬</b>이나 <b>엣지</b>로 이 주소를 열어 주세요','거기서 <b>📱 앱 설치</b>를 다시 눌러요']];
     return [o==='mac'?'💻 맥북':'💻 윈도우',['주소창 오른쪽 끝의 <b>설치 아이콘</b>을 눌러요','안 보이면 브라우저 <b>메뉴</b>(⋮ 또는 ⋯)에서 <b>앱 설치</b>를 찾아요','<b>설치</b>를 누르면 끝!'],'이미 설치했다면 바탕 화면이나 앱 목록에서 피싱 시뮬레이터를 찾아보세요.']; },
   show(){ const b=$('#appBtn'); b.classList.toggle('hide',!this.web||this.on()); },
-  async install(){ const a=this.ask; if(a){ this.ask=null; try{ await a.prompt(); await a.userChoice; }catch{ this.guide(); } return; } this.guide(); },
-  guide(){ const [t,l,n]=this.how(); $('#appt').textContent=t; $('#appl').innerHTML=l.map(x=>`<li>${x}</li>`).join(''); $('#appn').textContent=n||''; $('#appn').classList.toggle('hide',!n); $('#appbox').classList.remove('hide'); },
+  async install(){ const a=this.ask; if(a&&!this.file()){ this.ask=null; try{ await a.prompt(); await a.userChoice; }catch{ this.guide(); } return; } this.guide(); },
+  guide(){ const [t,l,n]=this.how(); $('#appt').textContent=t; $('#appl').innerHTML=l.map(x=>`<li>${x}</li>`).join(''); $('#appn').textContent=n||''; $('#appn').classList.toggle('hide',!n); const f=this.file(), g=$('#appget'); g.classList.toggle('hide',!f); if(f) g.href=this.GET+f; $('#appbox').classList.remove('hide'); },
   close(){ $('#appbox').classList.add('hide'); },
   init(){ this.show(); if(!this.web) return; addEventListener('appinstalled',()=>{ this.ask=null; $('#appBtn').classList.add('hide'); UI.toast('🎉 앱을 설치했어요! 홈 화면이나 바탕 화면에서 켜 보세요','#7dff8a'); }); $('#appbox').onclick=e=>{ if(e.target.id==='appbox') this.close(); }; addEventListener('keydown',e=>{ if(e.key==='Escape') this.close(); });
     navigator.serviceWorker?.register('sw.js').catch(()=>{}); } };

@@ -5,7 +5,10 @@
 **▶ 플레이: https://korean568.github.io/fish/**
 
 ## 앱으로 설치
-게임 안 😀 감정 버튼 옆의 **📱 앱 설치**를 누르면 윈도우, 맥북, 안드로이드, 아이폰에 앱처럼 설치할 수 있습니다. 바로 설치 창이 안 뜨는 기기에서는 방법을 알려 줍니다.
+게임 안 😀 감정 버튼 옆의 **📱 앱 설치**를 누르세요.
+- **윈도우**: [FishingSimulator-Windows.exe](https://github.com/Korean568/fish/releases/latest/download/FishingSimulator-Windows.exe)를 받아 더블클릭하면 켜집니다. 코드는 [app/windows](app/windows)에 있고 [Actions](https://github.com/Korean568/fish/actions/workflows/app.yml)에서 만듭니다.
+- **맥북, 안드로이드, 아이폰**: 홈 화면이나 Dock에 추가하는 방법을 알려 줍니다.
+
 한 번 설치하면 인터넷이 없어도 켜지고(혼자 하기), 인터넷이 있으면 켤 때마다 최신 버전을 받습니다.
 앱 설치에는 `manifest.webmanifest`, `sw.js`, `icon-*.png`를 씁니다. 게임 자체는 `index.html` 하나로도 돌아갑니다.
 
