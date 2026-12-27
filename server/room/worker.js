@@ -6,7 +6,7 @@ const VER = 4, MAX = 8, IDLE = 40000;
 const ORIGINS = new Set(['https://korean568.github.io', 'http://localhost:8000', 'http://127.0.0.1:8000', 'null']); // null = 파일을 더블클릭해 연 경우
 const ROOM = /^(t-[a-z0-9]{4,20}-)?(pub([1-9]|[1-4]\d|50)|\d{6})$/; // pub1~50 = 공개 서버, 숫자 6자리 = 친구 방, t- = 시험용
 const num = (v, a, b, d = 0) => Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
-const info = m => ({ n: String(m.n ?? '').slice(0, 12), rod: String(m.rod ?? '').slice(0, 12), bag: num(m.bag, 0, 9), lv: num(m.lv, 1, 9999, 1), c: num(m.c, 0, 1e15) });
+const info = m => ({ n: String(m.n ?? '').slice(0, 12), rod: String(m.rod ?? '').slice(0, 12), bag: num(m.bag, 0, 9), lv: num(m.lv, 1, 9999, 1), c: num(m.c, 0, 1e15), h: num(m.h, 0, 9), aq: (Array.isArray(m.aq) ? m.aq : []).slice(0, 7).filter(Array.isArray).map(a => [String(a[0]).slice(0, 12), num(a[1], 0, 3)]) }); // h = 집 크기, aq = 수족관 물고기
 
 export default {
   async fetch(req, env) {
@@ -44,8 +44,9 @@ export class Room extends DurableObject {
     else if (m.t === 'k') this.tell(ws, { t: 'k' });
     else if (m.t === 'm') { if (m.d === null || Array.isArray(m.d) && m.d.length === 6 && m.d.every(Number.isFinite)) to({ t: 'm', d: m.d }); }
     else if (m.t === 'i') { a.info = info(m); ws.serializeAttachment(a); to({ t: 'i', ...a.info }); }
-    else if (m.t === 'fish') to({ t: 'fish', f: String(m.f).slice(0, 30), mut: num(m.mut, 0, 3), kg: num(m.kg, 0, 1e5) });
+    else if (m.t === 'fish') to({ t: 'fish', f: String(m.f).slice(0, 30), mut: num(m.mut, 0, 3), kg: num(m.kg, 0, 1e5), z: m.z === 'lava' || m.z === 'ice' ? m.z : undefined });
     else if (m.t === 'chat') { if (now - r.chat < 400) return; r.chat = now; const x = String(m.m ?? '').trim().slice(0, 60); if (x) to({ t: 'chat', m: x }); }
+    else if (m.t === 'em') { if (now - (r.em || 0) < 300) return; r.em = now; to({ t: 'em', e: num(m.e, 0, 20) }); } // 감정표현
     else if (m.t === 'hid') { a.hid = !!m.on; ws.serializeAttachment(a); this.handover(); }
     else if (m.t === 'w' && a.lead) this.cast({ t: 'w', w: m.w }, ws);
   }
