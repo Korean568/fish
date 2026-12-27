@@ -6,11 +6,18 @@
 
 ## 앱으로 설치
 게임 안 😀 감정 버튼 옆의 **📱 앱 설치**를 누르세요.
-- **윈도우**: [FishingSimulator-Windows.exe](https://github.com/Korean568/fish/releases/latest/download/FishingSimulator-Windows.exe)를 받아 더블클릭하면 켜집니다. 코드는 [app/windows](app/windows)에 있고 [Actions](https://github.com/Korean568/fish/actions/workflows/app.yml)에서 만듭니다.
-- **맥북, 안드로이드, 아이폰**: 홈 화면이나 Dock에 추가하는 방법을 알려 줍니다.
 
-한 번 설치하면 인터넷이 없어도 켜지고(혼자 하기), 인터넷이 있으면 켤 때마다 최신 버전을 받습니다.
-앱 설치에는 `manifest.webmanifest`, `sw.js`, `icon-*.png`를 씁니다. 게임 자체는 `index.html` 하나로도 돌아갑니다.
+| 기기 | 받는 파일 | 처음 켤 때 |
+|---|---|---|
+| 윈도우 10·11 | [FishingSimulator-Windows.exe](https://github.com/Korean568/fish/releases/latest/download/FishingSimulator-Windows.exe) | 파란 경고 창이 뜨면 **추가 정보 → 실행** |
+| 안드로이드 8 이상 | [FishingSimulator-Android.apk](https://github.com/Korean568/fish/releases/latest/download/FishingSimulator-Android.apk) | 브라우저의 앱 설치를 허용한 뒤 **설치** (끝나면 허용은 끄기) |
+| 맥 | 준비 중 | 사파리 메뉴 **파일 → Dock에 추가**, 크롬은 주소창의 설치 아이콘 |
+| 아이폰·아이패드 | 파일 없음 | 사파리 공유 버튼 → **홈 화면에 추가** |
+
+유료 인증을 받지 않은 앱이라 경고가 뜰 수 있습니다. 위 주소에서 받은 파일만 켜세요. 게임 내용은 켤 때마다 최신 버전으로 바뀌고, 브라우저에서 하던 기록은 로그인하면 이어집니다.
+코드는 [app](app) 폴더에 있고 [Actions](https://github.com/Korean568/fish/actions/workflows/app.yml)에서 만듭니다. 안드로이드 파일은 만든 뒤 `app/android/sign.py`로 서명합니다.
+
+홈 화면에 추가할 때는 `manifest.webmanifest`, `sw.js`, `icon-*.png`를 씁니다. 게임 자체는 `index.html` 하나로도 돌아갑니다.
 
 ## 조작
 | 키 | 동작 |
