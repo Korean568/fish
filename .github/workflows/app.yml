@@ -74,11 +74,13 @@ jobs:
           codesign --force --sign - "$A"; codesign --verify --strict --verbose=2 "$A"; lipo -info "$A/Contents/MacOS/FishingSimulator"
           (cd out && ditto -c -k --keepParent "피싱 시뮬레이터.app" ../FishingSimulator-Mac.zip)
           # 받은 사람처럼 압축을 풀어 켜 본다
-          mkdir t; ditto -x -k FishingSimulator-Mac.zip t; open "t/피싱 시뮬레이터.app"; sleep 25; pgrep -l FishingSimulator; screencapture -x shot.png || true; ls -la
+          mkdir t; ditto -x -k FishingSimulator-Mac.zip t; open "t/피싱 시뮬레이터.app"; sleep 12; pgrep -l FishingSimulator; screencapture -x shot.png || true; pkill FishingSimulator
+          # 시험용으로 따로 만들어 게임 안까지 들어가 본다 (올리는 파일에는 안 들어감)
+          swiftc -O -D SELFTEST main.swift -o fish-test; ./fish-test > test.log 2>&1 & sleep 48; screencapture -x shot2.png || true; cat test.log; pkill fish-test || true
       - uses: actions/upload-artifact@v4
         with: { name: mac, path: app/mac/FishingSimulator-Mac.zip, if-no-files-found: error }
       - uses: actions/upload-artifact@v4
-        with: { name: mac-shot, path: app/mac/shot.png, if-no-files-found: warn }
+        with: { name: mac-shot, path: app/mac/shot*.png, if-no-files-found: warn }
 
   android-test:
     if: inputs.target == 'android-test'

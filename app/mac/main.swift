@@ -35,7 +35,32 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         window.makeFirstResponder(web)
         NSApp.activate(ignoringOtherApps: true)
         load()
+        #if SELFTEST
+        selfTest()
+        #endif
     }
+
+    #if SELFTEST
+    // 빌드할 때만 쓰는 시험: 시험용 방에서 게임을 시작해 보고 결과를 출력한다
+    func selfTest() {
+        func run(_ after: Double, _ js: String, _ then: @escaping () -> Void = {}) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + after) {
+                self.web.callAsyncJavaScript(js, arguments: [:], in: nil, in: .page) { r in
+                    switch r { case .success(let v): print("시험", v); case .failure(let e): print("시험 오류", e) }
+                    fflush(stdout)
+                    then()
+                }
+            }
+        }
+        run(15, "window.__e=[]; addEventListener('error',e=>__e.push(e.message)); const g=document.createElement('canvas').getContext('webgl2'), x=g&&g.getExtension('WEBGL_debug_renderer_info'); return JSON.stringify({ua:navigator.userAgent,gl:g&&g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER),lost:document.querySelector('#game canvas')?.getContext('webgl2')?.isContextLost(),size:innerWidth+'x'+innerHeight})") {
+            run(0, "window.FISH_NET='t-mac-'+Math.random().toString(36).slice(2,8)+'-'; document.querySelector('#nick').value='시험'; document.querySelector('#playBtn').click(); return 'click'") {
+                run(14, "const z=P.pos.z; keys.KeyW=true; await new Promise(r=>setTimeout(r,2000)); keys.KeyW=false; let n=0; const t=performance.now(); await new Promise(r=>{ (function f(){ n++; performance.now()-t>3000?r():requestAnimationFrame(f); })(); }); return JSON.stringify({started,net:Net.mode,walked:Math.round(P.pos.z-z),fps:Math.round(n/3),app:getComputedStyle(document.querySelector('#appBtn')).display,err:__e})") {
+                    print("시험 끝"); fflush(stdout)
+                }
+            }
+        }
+    }
+    #endif
 
     func load() { web.load(URLRequest(url: URL(string: game)!, cachePolicy: .reloadRevalidatingCacheData)) }
     func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { true }
