@@ -11,7 +11,7 @@
 |---|---|---|
 | 윈도우 10·11 | [FishingSimulator-Windows.exe](https://github.com/Korean568/fish/releases/latest/download/FishingSimulator-Windows.exe) | 파란 경고 창이 뜨면 **추가 정보 → 실행** |
 | 안드로이드 8 이상 | [FishingSimulator-Android.apk](https://github.com/Korean568/fish/releases/latest/download/FishingSimulator-Android.apk) | 브라우저의 앱 설치를 허용한 뒤 **설치** (끝나면 허용은 끄기) |
-| 맥 | 준비 중 | 사파리 메뉴 **파일 → Dock에 추가**, 크롬은 주소창의 설치 아이콘 |
+| 맥 (macOS 11 이상) | [FishingSimulator-Mac.zip](https://github.com/Korean568/fish/releases/latest/download/FishingSimulator-Mac.zip) | 경고가 뜨면 **완료** → 시스템 설정 → 개인정보 보호 및 보안 → **그래도 열기** |
 | 아이폰·아이패드 | 파일 없음 | 사파리 공유 버튼 → **홈 화면에 추가** |
 
 유료 인증을 받지 않은 앱이라 경고가 뜰 수 있습니다. 위 주소에서 받은 파일만 켜세요. 게임 내용은 켤 때마다 최신 버전으로 바뀌고, 브라우저에서 하던 기록은 로그인하면 이어집니다.

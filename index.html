@@ -5352,7 +5352,7 @@ const Home={ in:false, nap:0, soak:false, group:null, solids:[], spots:[], fish:
 /* ───────────── 앱으로 설치 (윈도우 · 맥 · 안드로이드 · 아이폰) ─────────────
    내려받는 앱 파일이 있으면(FILE) 그것을 주고, 없으면 홈 화면에 추가하는 방법을 알려 준다 */
 const App={ ask:null, web:location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname),
-  GET:'https://github.com/Korean568/fish/releases/latest/download/', FILE:{win:'FishingSimulator-Windows.exe',android:'FishingSimulator-Android.apk'},
+  GET:'https://github.com/Korean568/fish/releases/latest/download/', FILE:{win:'FishingSimulator-Windows.exe',android:'FishingSimulator-Android.apk',mac:'FishingSimulator-Mac.zip'},
   file(){ const o=this.os(); return !this.inapp()&&(o!=='win'||/Windows/.test(navigator.userAgent))&&this.FILE[o]||''; },
   inapp(){ return /KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\/|DaumApps|; wv\)/i.test(navigator.userAgent); },
   on(){ return /FishApp\//.test(navigator.userAgent)||navigator.standalone===true||['standalone','fullscreen','minimal-ui'].some(m=>matchMedia(`(display-mode:${m})`).matches&&!document.fullscreenElement); },
