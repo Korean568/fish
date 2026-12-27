@@ -5,7 +5,7 @@ on:
     inputs:
       target:
         type: choice
-        options: [windows]
+        options: [windows, android, mac, android-test]
         default: windows
 permissions:
   contents: read
@@ -33,3 +33,49 @@ jobs:
           name: windows
           path: app/windows/FishingSimulator-Windows.exe
           if-no-files-found: error
+
+  android:
+    if: inputs.target == 'android'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - working-directory: app/android
+        run: |
+          set -euo pipefail
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | grep -vE 'rc|preview' | sort -V | tail -1); JAR=$(ls -d $ANDROID_HOME/platforms/android-3[4-9]/android.jar | sort -V | tail -1); echo "$BT $JAR"
+          mkdir -p out/gen out/cls
+          $BT/aapt2 compile --dir res -o out/res.zip
+          $BT/aapt2 link -I $JAR --manifest AndroidManifest.xml --java out/gen --min-sdk-version 26 --target-sdk-version 34 -o out/base.apk out/res.zip
+          javac -Xlint:-deprecation --release 11 -cp $JAR -d out/cls $(find out/gen src -name '*.java')
+          $BT/d8 --release --min-api 26 --lib $JAR --output out $(find out/cls -name '*.class')
+          (cd out && zip -q base.apk classes.dex)
+          $BT/zipalign -P 16 -f 4 out/base.apk out/unsigned.apk && $BT/zipalign -c -P 16 4 out/unsigned.apk
+          $BT/aapt2 dump badging out/unsigned.apk | head -20
+      # 서명 열쇠는 저장소에 두지 않고, 받은 뒤 app/android/sign.py 로 서명한다
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: app/android/out/unsigned.apk, if-no-files-found: error }
+
+  mac:
+    if: inputs.target == 'mac'
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - working-directory: app/mac
+        run: |
+          set -euo pipefail
+          A="out/피싱 시뮬레이터.app"; mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources" i.iconset
+          for a in arm64 x86_64; do swiftc -O -target $a-apple-macos11.0 main.swift -o fish-$a; done
+          lipo -create fish-arm64 fish-x86_64 -output "$A/Contents/MacOS/FishingSimulator"
+          for s in 16 32 128 256; do sips -z $s $s ../../icon-512.png --out i.iconset/icon_${s}x$s.png >/dev/null; d=$((s*2)); sips -z $d $d ../../icon-512.png --out i.iconset/icon_${s}x$s@2x.png >/dev/null; done
+          cp ../../icon-512.png i.iconset/icon_512x512.png; iconutil -c icns i.iconset -o "$A/Contents/Resources/AppIcon.icns"
+          cp Info.plist "$A/Contents/"; plutil -lint "$A/Contents/Info.plist"
+          codesign --force --sign - "$A"; codesign --verify --strict --verbose=2 "$A"; lipo -info "$A/Contents/MacOS/FishingSimulator"
+          (cd out && ditto -c -k --keepParent "피싱 시뮬레이터.app" ../FishingSimulator-Mac.zip)
+          # 받은 사람처럼 압축을 풀어 켜 본다
+          mkdir t; ditto -x -k FishingSimulator-Mac.zip t; open "t/피싱 시뮬레이터.app"; sleep 25; pgrep -l FishingSimulator; screencapture -x shot.png || true; ls -la
+      - uses: actions/upload-artifact@v4
+        with: { name: mac, path: app/mac/FishingSimulator-Mac.zip, if-no-files-found: error }
+      - uses: actions/upload-artifact@v4
+        with: { name: mac-shot, path: app/mac/shot.png, if-no-files-found: warn }
