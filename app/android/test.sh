@@ -13,6 +13,8 @@ print(' '.join(str((int(a)+int(b))//2) for a,b in (lambda q:((q[0],q[2]),(q[1],q
 P
 }
 adb wait-for-device; for i in $(seq 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
+adb shell settings put secure immersive_mode_confirmations confirmed
+for i in $(seq 40); do adb shell ping -c1 -W2 korean568.github.io >/dev/null 2>&1 && { echo 인터넷 연결됨; break; }; sleep 2; done; sleep 5
 adb install app.apk || exit 1
 A=io.github.korean568.fish
 adb shell am start -W -n $A/.GameActivity
@@ -22,5 +24,5 @@ sleep 5; adb shell svc wifi disable; adb shell svc data disable; sleep 3
 adb shell input keyevent BACK; sleep 2; shot 3-back; adb shell input keyevent BACK; sleep 1
 adb shell am force-stop $A; adb shell am start -W -n $A/.GameActivity; sleep 25; shot 4-offline
 adb shell dumpsys package com.google.android.webview | grep -m1 versionName
-adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime|chromium.*(ERROR|CONSOLE)" | head -20
+adb logcat -d | grep -E "FATAL EXCEPTION|E AndroidRuntime|chromium.*(ERROR|CONSOLE)" | cut -c1-250 | head -20
 adb shell pidof $A && echo "앱 살아 있음"
