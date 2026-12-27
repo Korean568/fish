@@ -62,7 +62,7 @@ jobs:
   mac:
     if: inputs.target == 'mac'
     runs-on: ${{ inputs.mac }}
-    timeout-minutes: 10
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
       - working-directory: app/mac
@@ -80,11 +80,10 @@ jobs:
           mkdir t; ditto -x -k FishingSimulator-Mac.zip t; open "t/피싱 시뮬레이터.app"; sleep 12; pgrep -l FishingSimulator; screencapture -x shot.png || true; pkill FishingSimulator
           # 시험용으로 따로 만들어 게임 안까지 들어가 본다 (올리는 파일에는 안 들어감)
           swiftc -O -D SELFTEST main.swift -o fish-test; ./fish-test > test.log 2>&1 & sleep 48; screencapture -x shot2.png || true; cat test.log; pkill fish-test || true
-          # 같은 맥의 사파리와 비교
-          open -a Safari 'https://korean568.github.io/fish/'; sleep 12; screencapture -x shot3.png || true; open -a 'Google Chrome' --args --no-first-run --no-default-browser-check 'https://korean568.github.io/fish/'; sleep 14; screencapture -x shot4.png || true; system_profiler SPDisplaysDataType | head -20
       - uses: actions/upload-artifact@v4
         with: { name: mac, path: app/mac/FishingSimulator-Mac.zip, if-no-files-found: error }
       - uses: actions/upload-artifact@v4
+        if: always()
         with: { name: mac-shot, path: app/mac/shot*.png, if-no-files-found: warn }
 
   android-test:

@@ -23,7 +23,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         c.mediaTypesRequiringUserActionForPlayback = []
         if #available(macOS 12.3, *) { c.preferences.isElementFullscreenEnabled = true }
         #if SELFTEST
-        c.userContentController.addUserScript(WKUserScript(source: "window.FISH_NET='t-mac-'+Math.random().toString(36).slice(2,8)+'-'", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        c.userContentController.addUserScript(WKUserScript(source: "window.FISH_NET='t-'+Math.random().toString(36).slice(2,9)+'-'", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         #endif
         web = WKWebView(frame: .zero, configuration: c)
         web.navigationDelegate = self
