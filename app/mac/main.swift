@@ -1,6 +1,9 @@
 // 피싱 시뮬레이터 맥 앱: 게임 주소를 여는 창
 import Cocoa
 import WebKit
+#if SELFTEST
+import Metal
+#endif
 
 let game = "https://korean568.github.io/fish/"
 let offline = "<!doctype html><meta charset=utf-8><body style=\"margin:0;height:100vh;display:grid;place-items:center;background:#2585ee;color:#fff;font:22px -apple-system,sans-serif;text-align:center\"><div><p style=\"font-size:60px;margin:0\">🎣</p><p>인터넷에 연결할 수 없어요.<br>연결을 확인하고 다시 눌러 주세요.</p><a href=\"\(game)\" style=\"display:inline-block;padding:10px 30px;border:4px solid #1b2440;border-radius:14px;background:#5fce5f;color:#fff;text-decoration:none\">다시 시도</a></div>"
@@ -43,6 +46,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
     #if SELFTEST
     // 빌드할 때만 쓰는 시험: 시험용 방에서 게임을 시작해 보고 결과를 출력한다
     func selfTest() {
+        print("시험 그래픽 장치", MTLCopyAllDevices().map { $0.name }); fflush(stdout)
         func run(_ after: Double, _ js: String, _ then: @escaping () -> Void = {}) {
             DispatchQueue.main.asyncAfter(deadline: .now() + after) {
                 self.web.callAsyncJavaScript(js, arguments: [:], in: nil, in: .page) { r in
