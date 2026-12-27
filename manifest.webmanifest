@@ -1,0 +1,19 @@
+{
+  "id": "/fish/",
+  "name": "피싱 시뮬레이터",
+  "short_name": "피싱 시뮬레이터",
+  "description": "친구들과 같이 하는 3D 낚시 게임",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#2585ee",
+  "theme_color": "#2585ee",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
