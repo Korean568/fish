@@ -58,7 +58,7 @@ jobs:
 
   mac:
     if: inputs.target == 'mac'
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
