@@ -1,0 +1,35 @@
+# 앱 설치 파일 만들기 (Actions 탭에서 직접 실행). 만든 파일은 시험한 뒤 Releases에 올린다
+name: app
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        type: choice
+        options: [windows]
+        default: windows
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: inputs.target == 'windows'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        working-directory: app/windows
+        run: |
+          $v = '1.0.4314.35'
+          Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/$v/microsoft.web.webview2.$v.nupkg" -OutFile sdk.zip
+          Expand-Archive sdk.zip sdk
+          $lib = (Get-ChildItem sdk/lib -Directory | Where-Object Name -match '^net4').FullName
+          $core = "$lib\Microsoft.Web.WebView2.Core.dll"; $forms = "$lib\Microsoft.Web.WebView2.WinForms.dll"; $native = (Resolve-Path 'sdk/runtimes/win-x64/native/WebView2Loader.dll').Path
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /optimize /target:winexe /platform:x64 /out:FishingSimulator-Windows.exe /win32icon:icon.ico /win32manifest:app.manifest "/r:$core" "/r:$forms" /r:System.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll "/res:$core,Microsoft.Web.WebView2.Core.dll" "/res:$forms,Microsoft.Web.WebView2.WinForms.dll" "/res:$native,WebView2Loader.dll" Program.cs
+          if ($LASTEXITCODE) { exit 1 }
+          Get-Content sdk/LICENSE.txt
+          Get-FileHash FishingSimulator-Windows.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: app/windows/FishingSimulator-Windows.exe
+          if-no-files-found: error
